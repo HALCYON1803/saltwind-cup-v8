@@ -162,6 +162,10 @@
       ctx.fillRect(ee.l + rnd() * (ee.r - ee.l), ee.y + rnd() * 8, 2, 2);
     }
     // Chalk, scuffed: lines drawn twice — crisp, then a soft worn pass.
+    // The halfway line gets one more pass (a halo under its core) because
+    // it crosses the middle of the green, where a plain 3 px line vanishes
+    // at small sizes; the halo is chalk-coloured, so it still reads as
+    // paint on grass.
     ctx.strokeStyle = P.chalk; ctx.lineWidth = 3;
     ctx.lineJoin = 'round';
     var mid = edgeAt(g, 0.5);
@@ -169,8 +173,17 @@
     ctx.beginPath();
     ctx.moveTo(g.topL, g.topY); ctx.lineTo(g.topR, g.topY);
     ctx.lineTo(g.botR, g.botY); ctx.lineTo(g.botL, g.botY); ctx.closePath(); ctx.stroke();
-    // Halfway line and centre circle.
+    // Halfway line and centre circle. The halfway line must READ at any
+    // size — a 3 px line across the middle of the green washes out at
+    // contact-sheet scale, so it gets a soft halo underlay plus a 4 px
+    // chalk core: still painted chalk, not a pasted UI rule. It runs the
+    // full width, touchline to touchline, through the centre spot, and
+    // players are drawn over it later, so it passes behind them.
+    ctx.strokeStyle = 'rgba(244,248,238,0.28)'; ctx.lineWidth = 9;
     ctx.beginPath(); ctx.moveTo(mid.l, mid.y); ctx.lineTo(mid.r, mid.y); ctx.stroke();
+    ctx.strokeStyle = P.chalk; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(mid.l, mid.y); ctx.lineTo(mid.r, mid.y); ctx.stroke();
+    ctx.lineWidth = 3;
     ctx.beginPath(); ctx.ellipse(640, mid.y, 92, 30, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = P.chalk;
     ctx.beginPath(); ctx.arc(640, mid.y, 4, 0, Math.PI * 2); ctx.fill();

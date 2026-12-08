@@ -3,11 +3,14 @@
 // (right) on shirt, legs and skin, plus a soft shadow under the feet.
 //
 // HEAD PROPORTION (the fix this version exists for): a chibi head is big,
-// but it must never dominate the figure. The hero is 200 px tall with a
-// 54 px head — about one quarter of his height, narrower than his shoulders
-// (64 px) — and the small players are 52 px tall with a 15 px head. In the
-// last version the hero's head was wider than his torso; here the head,
-// torso and legs read as one body.
+// but it must never dominate the figure. The hero functions below draw a
+// 200 px figure in LOCAL space with a 54 px head — about one quarter of
+// his height, narrower than his shoulders (64 px) — and the small players
+// are 52 px tall with a 15 px head. The caller (main.js drawHero) scales
+// the hero down to pitch size — 90 px in shots 1/2/4, 110 px as the
+// shooter in shot 3 — so on the pitch he reads as a player among players,
+// not a giant. In the last version the hero's head was wider than his
+// torso; here the head, torso and legs read as one body.
 (function () {
   'use strict';
   var P = window.SALT.palette, shade = window.SALT.shade;
@@ -90,10 +93,11 @@
     }
   }
 
-  // The hero, ASH, striking the ball. 200 px tall, head 54 px across:
-  // big eyes and a grin, but the head is narrower than the shoulders and
-  // the legs carry the figure. He stands right of centre, clear of the
-  // middle of the pitch, so the game — not the mascot — fills the frame.
+  // The hero, ASH, striking the ball. Draws a 200 px figure in LOCAL
+  // space, head 54 px across: big eyes and a grin, but the head is
+  // narrower than the shoulders and the legs carry the figure. The caller
+  // scales him to pitch size, so he stands right of centre, clear of the
+  // middle of the pitch, and the game — not the mascot — fills the frame.
   function heroStrike(ctx, x, y, opt) {
     opt = opt || {};
     var headR = 27; // head diameter 54 on a 200 px figure

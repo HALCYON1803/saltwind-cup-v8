@@ -46,8 +46,8 @@
     ctx.fillStyle = '#fff'; ctx.font = 'bold 15px Verdana, sans-serif';
     ctx.textAlign = 'right';
     ctx.fillText(s.chant.toLocaleString('en-US') + ' / 24,800', 884, 96);
-    // The doubling law sits under the bar — except at full time, where the
-    // CHAMPIONS headline owns that band.
+    // The doubling law sits under the bar — the headline banners live in
+    // the open band below it (centred y 192), clear of this line.
     if (s.shot !== 'full') {
       ctx.textAlign = 'center'; ctx.fillStyle = P.cream; ctx.font = 'italic 13px Georgia, serif';
       ctx.fillText('EVERY GOAL DOUBLES THE CHANT — 3 GOALS AND ALL 24,800 SING HIS NAME', 640, 128);
@@ -182,10 +182,22 @@
     return w;
   }
 
+  // Headline banner: sized to its own text, never a fixed 680 px slab.
+  // The old fixed box overlapped the radar (shot 4), the decision panel's
+  // SHIFT button (shot 2), and crowded the chant line. Now the box hugs
+  // the measured text (+56 px padding), and callers centre it at x 550,
+  // y 192 — the open sky band between the radar (ends x 172) and the
+  // decision panel (starts x 930), below the chant law line (y 128) and
+  // above the crowd. It overlaps no panel, button, or text line.
   function headline(ctx, x, y, big, sub) {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = 'bold 52px Georgia, serif';
+    var bw = ctx.measureText(big).width;
+    ctx.font = 'italic 17px Georgia, serif';
+    var sw = ctx.measureText(sub).width;
+    var w = Math.ceil(Math.max(bw, sw)) + 56, h = 104;
     ctx.fillStyle = 'rgba(10,6,26,0.72)';
-    ctx.beginPath(); ctx.roundRect(x - 340, y - 52, 680, 104, 14); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, 14); ctx.fill();
     ctx.strokeStyle = P.panelEdge; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = P.goldText; ctx.font = 'bold 52px Georgia, serif';
     ctx.fillText(big, x, y - 16);

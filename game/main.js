@@ -38,7 +38,7 @@
       });
     });
     S.match.HOME.forEach(function (p) {
-      if (p.name === 'ASH') return; // the hero is drawn large, on his own
+      if (p.name === 'ASH') return; // the hero is drawn at pitch scale, on his own
       if (state.shot === 'full') return; // the home team is in the cup-lift huddle, not spread out
       var pt = pitchToScreen(p.x, p.y);
       var isGk = !!p.gk;
@@ -52,6 +52,18 @@
     });
   }
 
+  // ASH at pitch scale: the hero functions draw a 200 px figure in local
+  // space, but on the pitch he must read as a player, not a giant — 90 px
+  // in shots 1/2/4 (about 1.6x a midfielder at the same depth), 110 px as
+  // the shooter in shot 3, where the diving keeper stays the bigger mass.
+  // Scale around his feet, so he stays planted where the staging puts him.
+  function scaleHero(fn, x, y, s, opt) {
+    ctx.save();
+    ctx.translate(x, y); ctx.scale(s, s); ctx.translate(-x, -y);
+    fn(ctx, x, y, opt);
+    ctx.restore();
+  }
+
   function drawHero() {
     var F = S.figures;
     if (state.shot === 'full') {
@@ -59,9 +71,10 @@
       // heroLift draws the raised arms, the cup, and the gripping hands
       // as one figure, so the cup is held, never floating and never a hat.
       // Teammates cheering in a row to his right — clear of his head and
-      // of the receipt panel.
+      // of the receipt panel. At pitch scale (90 px) he is the biggest
+      // player in the huddle, not a giant over it.
       var cx = 430, cy = 640;
-      F.heroLift(ctx, cx, cy);
+      scaleHero(F.heroLift, cx, cy, 0.45);
       var mates = ['HALDANE', 'BRYN', 'ELIO', 'TAM'];
       mates.forEach(function (name, i) {
         var p = S.match.HOME.filter(function (q) { return q.name === name; })[0];
@@ -74,18 +87,19 @@
       return;
     }
     if (state.shot === 'power') {
-      // ASH mid-strike at the right, smaller than the diving keeper: the
-      // keeper is the big foreground figure of this shot.
-      F.heroStrike(ctx, 905, 600, { shout: true });
+      // ASH mid-strike at the right, at pitch scale (110 px) — clearly
+      // smaller than before, and the diving keeper stays the big
+      // foreground figure of this shot.
+      scaleHero(F.heroStrike, 905, 600, 0.55, { shout: true });
       return;
     }
     if (state.shot === 'goal') {
-      F.heroStrike(ctx, 985, 585, { shout: true });
+      scaleHero(F.heroStrike, 985, 585, 0.45, { shout: true });
       return;
     }
-    // Kickoff: the hero strikes, proportionate, right of centre, clear of
-    // the middle of the pitch so the game fills the frame.
-    F.heroStrike(ctx, 1005, 600, { shout: false });
+    // Kickoff: the hero strikes, at pitch scale (90 px), right of centre,
+    // clear of the middle of the pitch so the game fills the frame.
+    scaleHero(F.heroStrike, 1005, 600, 0.45, { shout: false });
   }
 
   function drawBall() {
@@ -160,26 +174,30 @@
     Hd.possession(ctx, state);
     // Shot headlines and captions.
     if (state.shot === 'kickoff') {
-      Hd.panel(ctx, 130, 150, 420, 108, 12);
+      // The law panel lives in the open sky band (x 340–760, y 140–248),
+      // centred like the other headlines — the old spot (x 130) overlapped
+      // the radar's corner, and the new spot clears the radar, the chant
+      // bar, the decision panel, and the chant law line (y 128).
+      Hd.panel(ctx, 340, 140, 420, 108, 12);
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillStyle = S.palette.goldText; ctx.font = 'bold 34px Georgia, serif';
-      ctx.fillText('EVERY GOAL DOUBLES', 152, 184);
-      ctx.fillText('THE CHANT.', 152, 220);
+      ctx.fillText('EVERY GOAL DOUBLES', 362, 174);
+      ctx.fillText('THE CHANT.', 362, 210);
       ctx.fillStyle = S.palette.cream; ctx.font = 'italic 15px Georgia, serif';
-      ctx.fillText('Three goals, and all 24,800 sing his name.', 152, 246);
+      ctx.fillText('Three goals, and all 24,800 sing his name.', 362, 236);
       Hd.caption(ctx, 'Kick off under the lanterns — ASH has the ball, the quay is already singing.');
     }
     if (state.shot === 'goal') {
-      Hd.headline(ctx, 640, 240, 'GOAL 21′!', 'ASH again — the chant doubles to 6,200');
+      Hd.headline(ctx, 550, 192, 'GOAL 21′!', 'ASH again — the chant doubles to 6,200');
       Hd.caption(ctx, '21′ — ASH curls it into the top corner and the whole quay stands up.');
     }
     if (state.shot === 'power') {
-      Hd.headline(ctx, 560, 240, 'POWER SHOT!', 'ASH again — 68′ · the chant doubles to 12,400');
+      Hd.headline(ctx, 550, 192, 'POWER SHOT!', 'ASH again — 68′ · the chant doubles to 12,400');
       Hd.telemetryChip(ctx, 820, 300, 'RISING CURLER · 112 KM/H · +22° RISE · CURL +18°');
       Hd.caption(ctx, '68′ — the power shot was ready, REN flew, and the ball still found the top corner.');
     }
     if (state.shot === 'full') {
-      Hd.headline(ctx, 470, 180, 'CHAMPIONS!', 'SALTQUAY 3 — 1 BREAKWATER · THE CUP IS OURS');
+      Hd.headline(ctx, 550, 192, 'CHAMPIONS!', 'SALTQUAY 3 — 1 BREAKWATER · THE CUP IS OURS');
       Hd.receipt(ctx, state);
       Hd.caption(ctx, 'Full-time — the chant never stopped, and all 24,800 sang his name.');
     }

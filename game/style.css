@@ -1,0 +1,13 @@
+/* SALTWIND CUP — page chrome only. The game itself is drawn on canvas. */
+html, body { margin: 0; padding: 0; background: #0d0718; height: 100%; }
+body {
+  display: flex; align-items: center; justify-content: center;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+#stage { position: relative; width: 1280px; height: 800px; }
+#stage canvas { display: block; width: 1280px; height: 800px; }
+#hint {
+  position: absolute; left: 0; right: 0; bottom: -26px; text-align: center;
+  color: #8a7ab0; font-size: 12px; letter-spacing: 2px;
+  font-family: Verdana, sans-serif;
+}

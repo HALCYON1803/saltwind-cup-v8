@@ -163,9 +163,8 @@
     }
     // Chalk, scuffed: lines drawn twice — crisp, then a soft worn pass.
     // The halfway line gets one more pass (a halo under its core) because
-    // it crosses the middle of the green, where a plain 3 px line vanishes
-    // at small sizes; the halo is chalk-coloured, so it still reads as
-    // paint on grass.
+    // a plain 3 px line vanishes at small sizes; the halo is
+    // chalk-coloured, so it still reads as paint on grass.
     ctx.strokeStyle = P.chalk; ctx.lineWidth = 3;
     ctx.lineJoin = 'round';
     var mid = edgeAt(g, 0.5);
@@ -173,16 +172,22 @@
     ctx.beginPath();
     ctx.moveTo(g.topL, g.topY); ctx.lineTo(g.topR, g.topY);
     ctx.lineTo(g.botR, g.botY); ctx.lineTo(g.botL, g.botY); ctx.closePath(); ctx.stroke();
-    // Halfway line and centre circle. The halfway line must READ at any
-    // size — a 3 px line across the middle of the green washes out at
-    // contact-sheet scale, so it gets a soft halo underlay plus a 4 px
-    // chalk core: still painted chalk, not a pasted UI rule. It runs the
-    // full width, touchline to touchline, through the centre spot, and
-    // players are drawn over it later, so it passes behind them.
+    // Halfway line and centre circle. The halfway line runs ACROSS the
+    // pitch — from the far touchline (top edge) to the near touchline
+    // (bottom edge), through the centre spot — NOT along the length of
+    // the pitch. There is no chalk line running goal-to-goal in football.
+    // It leans a touch, like a broadcast camera a step off the halfway
+    // line, and it pivots exactly on the centre spot, so it still passes
+    // through the middle of the centre circle. Players are drawn over it
+    // later, so it passes behind them. It gets a soft halo underlay plus
+    // a 4 px chalk core, so it reads at any size.
+    var halfSlant = 12;
+    var halfTopX = (g.topL + g.topR) / 2 - halfSlant;
+    var halfBotX = (g.botL + g.botR) / 2 + halfSlant;
     ctx.strokeStyle = 'rgba(244,248,238,0.28)'; ctx.lineWidth = 9;
-    ctx.beginPath(); ctx.moveTo(mid.l, mid.y); ctx.lineTo(mid.r, mid.y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(halfTopX, g.topY); ctx.lineTo(halfBotX, g.botY); ctx.stroke();
     ctx.strokeStyle = P.chalk; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(mid.l, mid.y); ctx.lineTo(mid.r, mid.y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(halfTopX, g.topY); ctx.lineTo(halfBotX, g.botY); ctx.stroke();
     ctx.lineWidth = 3;
     ctx.beginPath(); ctx.ellipse(640, mid.y, 92, 30, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = P.chalk;
@@ -191,14 +196,16 @@
     // goal line toward the centre (fracX) and spans the mouth (fracY 0.34–0.66).
     drawBox(ctx, g, 'left', 0.30, 0.16); drawBox(ctx, g, 'right', 0.30, 0.16);
     drawBox(ctx, g, 'left', 0.15, 0.09); drawBox(ctx, g, 'right', 0.15, 0.09);
-    // Scuff pass over the chalk: a few short pale smudges hugging the
-    // halfway line and the boxes — wear, not litter.
+    // Scuff pass over the chalk: a few short pale smudges straddling the
+    // halfway line — wear where boots cross it, not litter.
     var srnd = R(99);
     ctx.strokeStyle = 'rgba(244,248,238,0.30)'; ctx.lineWidth = 4;
     for (var j = 0; j < 12; j++) {
-      var st = 0.42 + srnd() * 0.16, se = edgeAt(g, st);
-      var sx = se.l + srnd() * (se.r - se.l);
-      ctx.beginPath(); ctx.moveTo(sx, se.y); ctx.lineTo(sx + 8 + srnd() * 12, se.y + (srnd() - 0.5) * 4); ctx.stroke();
+      var st = 0.06 + srnd() * 0.88;
+      var lineX = lerp(halfTopX, halfBotX, st);
+      var sx = lineX + (srnd() - 0.5) * 56;
+      var sy = lerp(g.topY, g.botY, st);
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + 8 + srnd() * 12, sy + (srnd() - 0.5) * 4); ctx.stroke();
     }
   }
   function drawBox(ctx, g, side, depth, half) {

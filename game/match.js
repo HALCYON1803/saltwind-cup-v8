@@ -59,17 +59,26 @@
     state.confetti = shot === 'goal' || shot === 'full';
     state.ren.diving = shot === 'power';
     // The power shot: ASH's boot to the top corner, bending up and across.
-    // The goal mouth spans y 411–529, so the top corner is y ≈ 425. The
-    // middle control points sit high so the bend reads, not a straight line.
+    // The goal mouth spans y 411–529, so the top corner is y ≈ 418. The
+    // arc climbs steeply and peaks high, so it passes CLEAR ABOVE REN's
+    // head and his outstretched gloves — never across his face: at x 1130–
+    // 1160 the trail sits at y ≈ 388–398, a full head-clearance above his
+    // eyes (y ≈ 425), then dips into the top corner past his hands. The
+    // bend still reads: it leaves the boot low, rises, and curls down
+    // into the corner.
     state.arc = shot === 'power' ? {
-      p0: { x: 975, y: 565 }, p1: { x: 1020, y: 500 },
-      p2: { x: 1085, y: 408 }, p3: { x: 1170, y: 425 }
+      p0: { x: 975, y: 565 }, p1: { x: 1015, y: 450 },
+      p2: { x: 1100, y: 330 }, p3: { x: 1188, y: 418 }
     } : null;
     // Ball: at ASH's boot, in the net, mid-flight on the arc, at the cup.
+    // The power ball rides the re-routed arc at t ≈ 0.62 — drawn at
+    // (1090, 396) once its z-lift is applied — clear of REN's face, clear
+    // of his name tag, and clear of his gloves: the ball beats the keeper
+    // over the top, it never touches him.
     state.ball = shot === 'goal' ? { x: 1160, y: 440, vx: 0, vy: 0, z: 0 }
-      : shot === 'power' ? { x: 1114, y: 433, vx: 0, vy: 0, z: 26 }
+      : shot === 'power' ? { x: 1090, y: 422, vx: 0, vy: 0, z: 26 }
       : shot === 'full' ? { x: 640, y: 620, vx: 0, vy: 0, z: 0 }
-      : { x: 1080, y: 580, vx: 0, vy: 0, z: 0 }; // at ASH's boot, contact moment
+      : { x: 1108, y: 630, vx: 0, vy: 0, z: 0 }; // at ASH's boot, contact moment
     state.ash = shot === 'full' ? { x: 0.50, y: 0.55 } : { x: 0.72, y: 0.42 };
     state.ren = shot === 'power' ? { x: 0.88, y: 0.52, diving: true }
       : shot === 'full' ? { x: 0.62, y: 0.60, diving: false }

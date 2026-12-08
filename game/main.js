@@ -55,11 +55,13 @@
   function drawHero() {
     var F = S.figures;
     if (state.shot === 'full') {
-      // Cup lift: ASH centre-frame, cup high, teammates cheering in a row
-      // to his right — clear of his head and of the receipt panel.
+      // Cup lift: ASH centre-frame, LIFTING the cup with both hands —
+      // heroLift draws the raised arms, the cup, and the gripping hands
+      // as one figure, so the cup is held, never floating and never a hat.
+      // Teammates cheering in a row to his right — clear of his head and
+      // of the receipt panel.
       var cx = 430, cy = 640;
-      F.heroStrike(ctx, cx, cy, { shout: true });
-      F.cup(ctx, cx + 58, cy - 236, 1.05);
+      F.heroLift(ctx, cx, cy);
       var mates = ['HALDANE', 'BRYN', 'ELIO', 'TAM'];
       mates.forEach(function (name, i) {
         var p = S.match.HOME.filter(function (q) { return q.name === name; })[0];

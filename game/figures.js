@@ -140,6 +140,64 @@
     ctx.fillStyle = '#ffe98a'; ctx.fillText('ASH', x, y - 228);
   }
 
+  // ASH lifting the cup at full time: the same 200 px figure, head 54 px,
+  // but BOTH arms raised high and his hands gripping the cup — the cup is
+  // HELD, not floating and not worn like a hat. The cup sits centred over
+  // his head with its base just above his hair, and the hands are drawn
+  // AFTER the cup so they sit on top of its base, fingers on the stem.
+  // No name tag above the head here: the cup and the raised hands own
+  // that space, and the player card already names him.
+  function heroLift(ctx, x, y) {
+    var headR = 27; // head diameter 54 on a 200 px figure
+    shadow(ctx, x, y + 4, 46, 10);
+    var skin = P.skin[0], shirt = P.gold;
+    // Legs: one planted, one stepping out in celebration; right in shade.
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = shade('#232c4e', 1.0); ctx.lineWidth = 17;
+    ctx.beginPath(); ctx.moveTo(x - 6, y - 78); ctx.lineTo(x - 26, y - 6); ctx.stroke();
+    ctx.strokeStyle = shade('#232c4e', 0.72); ctx.lineWidth = 17;
+    ctx.beginPath(); ctx.moveTo(x + 8, y - 78); ctx.lineTo(x + 62, y - 34); ctx.stroke();
+    // Boots.
+    ctx.fillStyle = '#14101e';
+    ctx.beginPath(); ctx.ellipse(x - 28, y - 2, 15, 7, 0.1, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x + 72, y - 30, 15, 7, -0.35, 0, Math.PI * 2); ctx.fill();
+    // Shorts.
+    ctx.fillStyle = '#232c4e';
+    ctx.beginPath(); ctx.moveTo(x - 26, y - 96); ctx.lineTo(x + 26, y - 96);
+    ctx.lineTo(x + 22, y - 74); ctx.lineTo(x - 22, y - 74); ctx.closePath(); ctx.fill();
+    // Shirt: broad shoulders (64 px, wider than the head), light left half,
+    // shadow right half, big 9 on the chest.
+    ctx.fillStyle = shade(shirt, 1.14);
+    ctx.beginPath(); ctx.moveTo(x - 32, y - 158); ctx.lineTo(x, y - 158);
+    ctx.lineTo(x, y - 94); ctx.lineTo(x - 30, y - 94); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = shade(shirt, 0.8);
+    ctx.beginPath(); ctx.moveTo(x, y - 158); ctx.lineTo(x + 32, y - 158);
+    ctx.lineTo(x + 30, y - 94); ctx.lineTo(x, y - 94); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#3a2405';
+    ctx.font = 'bold 44px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('9', x + 2, y - 126);
+    // Arms RAISED: from the shoulders up to the cup's base, one each side.
+    // The hands land on the base ends (x ±16 from centre, y 408), so the
+    // arms read as holding the cup up, not hanging at his sides.
+    ctx.strokeStyle = shade(skin, 0.95); ctx.lineWidth = 12;
+    ctx.beginPath(); ctx.moveTo(x - 30, y - 152); ctx.lineTo(x - 16, y - 232); ctx.stroke();
+    ctx.strokeStyle = shade(skin, 0.8); ctx.lineWidth = 12;
+    ctx.beginPath(); ctx.moveTo(x + 30, y - 152); ctx.lineTo(x + 16, y - 232); ctx.stroke();
+    // Neck and head, shouting with joy.
+    ctx.fillStyle = shade(skin, 0.9); ctx.fillRect(x - 9, y - 168, 18, 14);
+    face(ctx, x, y - 192, headR, skin, { hair: '#2e1d12', shout: true });
+    // The cup, centred over his head: base bottom at y - 225, six px clear
+    // of his hair, held by the hands, not resting on him.
+    cup(ctx, x, y - 242, 1.05);
+    // Hands ON the cup: skin circles over the base ends, drawn last so no
+    // daylight shows between hand and cup.
+    ctx.fillStyle = shade(skin, 0.95);
+    ctx.beginPath(); ctx.arc(x - 16, y - 232, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + 16, y - 232, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = shade(skin, 0.8);
+    ctx.beginPath(); ctx.arc(x + 16, y - 232, 10, 0, Math.PI * 2); ctx.fill();
+  }
+
   // REN, the Breakwater keeper, full stretch in the air, back and number
   // to the camera — the big foreground action figure of the power shot.
   function keeperDive(ctx, x, y, scale) {
@@ -249,7 +307,7 @@
   }
 
   window.SALT.figures = {
-    player: player, heroStrike: heroStrike, keeperDive: keeperDive,
+    player: player, heroStrike: heroStrike, heroLift: heroLift, keeperDive: keeperDive,
     cup: cup, ball: ball, shotArc: shotArc, laneLine: laneLine, face: face
   };
 })();

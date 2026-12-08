@@ -27,7 +27,7 @@
     { name: 'REN', num: 1, x: 0.90, y: 0.50, gk: true },
     { name: 'CATO', num: 10, x: 0.62, y: 0.28 },
     { name: 'PETRA', num: 11, x: 0.52, y: 0.72 },
-    { name: 'ILYA', num: 9, x: 0.44, y: 0.45 }
+    { name: 'ILYA', num: 9, x: 0.36, y: 0.48 }
   ];
 
   function freshState() {
@@ -59,16 +59,17 @@
     state.confetti = shot === 'goal' || shot === 'full';
     state.ren.diving = shot === 'power';
     // The power shot: ASH's boot to the top corner, bending up and across.
-    // The goal mouth spans y 411–529, so the top corner is y ≈ 425.
+    // The goal mouth spans y 411–529, so the top corner is y ≈ 425. The
+    // middle control points sit high so the bend reads, not a straight line.
     state.arc = shot === 'power' ? {
-      p0: { x: 975, y: 565 }, p1: { x: 1040, y: 470 },
-      p2: { x: 1110, y: 415 }, p3: { x: 1170, y: 425 }
+      p0: { x: 975, y: 565 }, p1: { x: 1020, y: 500 },
+      p2: { x: 1085, y: 408 }, p3: { x: 1170, y: 425 }
     } : null;
     // Ball: at ASH's boot, in the net, mid-flight on the arc, at the cup.
     state.ball = shot === 'goal' ? { x: 1160, y: 440, vx: 0, vy: 0, z: 0 }
       : shot === 'power' ? { x: 1114, y: 433, vx: 0, vy: 0, z: 26 }
       : shot === 'full' ? { x: 640, y: 620, vx: 0, vy: 0, z: 0 }
-      : { x: 1062, y: 566, vx: 0, vy: 0, z: 0 };
+      : { x: 1080, y: 580, vx: 0, vy: 0, z: 0 }; // at ASH's boot, contact moment
     state.ash = shot === 'full' ? { x: 0.50, y: 0.55 } : { x: 0.72, y: 0.42 };
     state.ren = shot === 'power' ? { x: 0.88, y: 0.52, diving: true }
       : shot === 'full' ? { x: 0.62, y: 0.60, diving: false }
@@ -146,13 +147,14 @@
     var b = state.ball;
     b.x += b.vx; b.y += b.vy;
     b.vx *= 0.985; b.vy *= 0.985;
+    // Right goal mouth first: a ball crossing the line is a goal, even a
+    // slow one — the settle below must never drag it back out.
+    if (b.x > 1210 && b.y > 410 && b.y < 530) goal(state, 'ASH');
     if (Math.abs(b.vx) < 0.2 && Math.abs(b.vy) < 0.2) {
       b.vx = 0; b.vy = 0;
       var fx = 640 + (state.ash.x - 0.5) * 1080, fy = 306 + state.ash.y * 386;
       b.x += (fx + 26 - b.x) * 0.06; b.y += (fy + 8 - b.y) * 0.06;
     }
-    // Right goal mouth: a ball crossing the line is a goal.
-    if (b.x > 1210 && b.y > 410 && b.y < 530) goal(state, 'ASH');
     // REN shadows the ball line when it travels.
     state.ren.y += ((b.y / 800) - state.ren.y) * 0.02;
     // The clock runs; at 90 the match ends and the receipt stands.
@@ -171,6 +173,7 @@
 
   window.SALT.match = {
     freshState: freshState, stage: stage, bindInput: bindInput, tick: tick,
-    reset: reset, HOME: HOME, AWAY: AWAY, SPINE: SPINE
+    reset: reset, pass: pass, shoot: shoot, dribble: dribble, goal: goal,
+    HOME: HOME, AWAY: AWAY, SPINE: SPINE
   };
 })();

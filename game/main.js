@@ -28,7 +28,10 @@
     // Away first (further up the pitch reads behind), then home.
     S.match.AWAY.forEach(function (p) {
       if (p.gk && state.shot === 'power') return; // REN dives large instead
-      var pt = pitchToScreen(p.x, p.y);
+      // At full time the beaten team walks off along the far touchline,
+      // clear of the cup-lift huddle.
+      var py = state.shot === 'full' ? p.y * 0.45 : p.y;
+      var pt = pitchToScreen(p.x, py);
       F.player(ctx, pt.x, pt.y, {
         name: p.name, number: p.num, shirt: S.palette.teal,
         shorts: '#20303a', skin: S.palette.skin[1], scale: 0.9 + p.y * 0.25
@@ -36,6 +39,7 @@
     });
     S.match.HOME.forEach(function (p) {
       if (p.name === 'ASH') return; // the hero is drawn large, on his own
+      if (state.shot === 'full') return; // the home team is in the cup-lift huddle, not spread out
       var pt = pitchToScreen(p.x, p.y);
       var isGk = !!p.gk;
       F.player(ctx, pt.x, pt.y, {
@@ -51,15 +55,17 @@
   function drawHero() {
     var F = S.figures;
     if (state.shot === 'full') {
-      // Cup lift: ASH centre-frame, cup high, teammates cheering around him.
+      // Cup lift: ASH centre-frame, cup high, teammates cheering in a row
+      // to his right — clear of his head and of the receipt panel.
       var cx = 430, cy = 640;
       F.heroStrike(ctx, cx, cy, { shout: true });
       F.cup(ctx, cx + 58, cy - 236, 1.05);
-      S.match.HOME.forEach(function (p, i) {
-        if (p.name === 'ASH') return;
-        var pt = pitchToScreen(0.30 + i * 0.08, 0.62);
+      var mates = ['HALDANE', 'BRYN', 'ELIO', 'TAM'];
+      mates.forEach(function (name, i) {
+        var p = S.match.HOME.filter(function (q) { return q.name === name; })[0];
+        var pt = pitchToScreen(0.40 + i * 0.06, 0.66);
         F.player(ctx, pt.x, pt.y, {
-          name: p.name, number: p.num, shirt: S.palette.gold,
+          name: p.name, number: p.num, shirt: p.gk ? S.palette.red : S.palette.gold,
           shorts: '#232c4e', skin: S.palette.skin[i % 2], scale: 1.05
         });
       });
@@ -115,34 +121,41 @@
       F.laneLine(ctx, a.x, a.y + 6, t.x, t.y + 4, 'rgba(255,233,138,0.8)');
     }
     if (state.shot === 'power' && state.arc) {
-      F.shotArc(ctx, state.arc.p0, state.arc.p1, state.arc.p2, state.arc.p3);
+      // The arc is drawn late, in front of the keeper: the trail is in the
+      // air between camera and goal, so it must read over the dive, not
+      // hide behind it.
       F.keeperDive(ctx, 1090, 470, 1.35);
     }
     drawPlayers();
     drawHero();
+    if (state.shot === 'power' && state.arc) {
+      F.shotArc(ctx, state.arc.p0, state.arc.p1, state.arc.p2, state.arc.p3);
+    }
     drawBall();
     if (state.shot === 'goal') {
-      // Replay inset: the goal again, small, top-right of the pitch.
-      Hd.panel(ctx, 892, 330, 330, 132, 12);
-      ctx.fillStyle = '#2c6e2f'; ctx.fillRect(904, 342, 306, 84);
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.strokeRect(904, 342, 306, 84);
-      ctx.beginPath(); ctx.arc(1057, 384, 22, 0, Math.PI * 2); ctx.stroke();
-      F.ball(ctx, 1170, 372, 8);
+      // Replay inset: the goal again, small, top-LEFT of the pitch so it
+      // never hides the hero celebrating on the right.
+      Hd.panel(ctx, 60, 330, 330, 132, 12);
+      ctx.fillStyle = '#2c6e2f'; ctx.fillRect(72, 342, 306, 84);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.strokeRect(72, 342, 306, 84);
+      ctx.beginPath(); ctx.arc(225, 384, 22, 0, Math.PI * 2); ctx.stroke();
+      F.ball(ctx, 338, 372, 8);
       ctx.fillStyle = '#fff'; ctx.font = 'bold 13px Verdana, sans-serif';
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.fillText('REPLAY · 21′ — ASH, TOP CORNER', 904, 448);
+      ctx.fillText('REPLAY · 21′ — ASH, TOP CORNER', 72, 448);
     }
     if (state.confetti) Wd.drawConfetti(ctx, W, H, 21, state.shot === 'full' ? 320 : 260);
     if (state.rain) Wd.drawRain(ctx, W, H, 68);
-    // HUD, always on top.
+    // HUD, always on top — but the near crowd first, so its silhouettes
+    // never cover the bottom cards' last line.
     Hd.scoreboard(ctx, state);
     Hd.chantBar(ctx, state);
     Hd.decisionPanel(ctx, state);
     Hd.radar(ctx, state);
     Hd.sponsorStrip(ctx);
+    Hd.bottomCrowd(ctx, W);
     Hd.playerCard(ctx, state);
     Hd.possession(ctx, state);
-    Hd.bottomCrowd(ctx, W);
     // Shot headlines and captions.
     if (state.shot === 'kickoff') {
       Hd.panel(ctx, 130, 150, 420, 108, 12);

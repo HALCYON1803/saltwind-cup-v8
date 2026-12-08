@@ -174,28 +174,31 @@
     ctx.beginPath(); ctx.ellipse(640, mid.y, 92, 30, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = P.chalk;
     ctx.beginPath(); ctx.arc(640, mid.y, 4, 0, Math.PI * 2); ctx.fill();
-    // Penalty boxes, both ends, in perspective.
-    drawBox(ctx, g, 0.16, 0.30, 0.06); drawBox(ctx, g, 0.84, 0.70, 0.06);
-    drawBox(ctx, g, 0.07, 0.18, 0.14); drawBox(ctx, g, 0.93, 0.82, 0.14);
-    // Scuff pass over the chalk: short pale smudges along the lines.
+    // Penalty boxes, both ends, in perspective: each box reaches from its
+    // goal line toward the centre (fracX) and spans the mouth (fracY 0.34–0.66).
+    drawBox(ctx, g, 'left', 0.30, 0.16); drawBox(ctx, g, 'right', 0.30, 0.16);
+    drawBox(ctx, g, 'left', 0.15, 0.09); drawBox(ctx, g, 'right', 0.15, 0.09);
+    // Scuff pass over the chalk: a few short pale smudges hugging the
+    // halfway line and the boxes — wear, not litter.
     var srnd = R(99);
-    ctx.strokeStyle = P.chalkScuff; ctx.lineWidth = 5;
-    for (var j = 0; j < 26; j++) {
-      var st = srnd(), se = edgeAt(g, st);
+    ctx.strokeStyle = 'rgba(244,248,238,0.30)'; ctx.lineWidth = 4;
+    for (var j = 0; j < 12; j++) {
+      var st = 0.42 + srnd() * 0.16, se = edgeAt(g, st);
       var sx = se.l + srnd() * (se.r - se.l);
-      ctx.beginPath(); ctx.moveTo(sx, se.y); ctx.lineTo(sx + 14 + srnd() * 26, se.y + (srnd() - 0.5) * 6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(sx, se.y); ctx.lineTo(sx + 8 + srnd() * 12, se.y + (srnd() - 0.5) * 4); ctx.stroke();
     }
   }
-  function drawBox(ctx, g, x0, x1, depth) {
-    // A box whose far edge sits near the goal line and whose near edge
-    // reaches `depth` down the pitch; x0/x1 pick the left or right box.
-    var left = x0 < 0.5;
-    var fx0 = left ? 0.045 : 0.955, fx1 = left ? 0.30 : 0.70;
+  function drawBox(ctx, g, side, depth, half) {
+    // A box at one end of the pitch: from the goal line (fracX 0 or 1)
+    // `depth` toward the centre, spanning fracY 0.5 ± half across the mouth.
+    var x0 = side === 'left' ? 0.015 : 0.985;
+    var x1 = side === 'left' ? 0.015 + depth : 0.985 - depth;
     function at(fracX, fracY) {
       var e = edgeAt(g, fracY);
       return { x: lerp(e.l, e.r, fracX), y: e.y };
     }
-    var p1 = at(fx0, 0.02), p2 = at(fx1, 0.02), p3 = at(fx1, depth + 0.02), p4 = at(fx0, depth + 0.02);
+    var p1 = at(x0, 0.5 - half), p2 = at(x1, 0.5 - half);
+    var p3 = at(x1, 0.5 + half), p4 = at(x0, 0.5 + half);
     ctx.beginPath();
     ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
     ctx.closePath(); ctx.stroke();

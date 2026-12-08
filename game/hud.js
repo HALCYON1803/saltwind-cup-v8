@@ -31,27 +31,53 @@
   }
 
   function chantBar(ctx, s) {
-    panel(ctx, 300, 78, 680, 34, 10);
+    // Ends at x 900 so the decision panel (from x 930) never covers the total.
+    panel(ctx, 300, 78, 600, 34, 10);
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillStyle = P.goldText; ctx.font = 'bold 14px Verdana, sans-serif';
     ctx.fillText('THE CHANT', 318, 96);
     var n = 24, lit = Math.round(s.chant / 24800 * n);
     for (var i = 0; i < n; i++) {
-      var x = 420 + i * 9.5;
+      var x = 414 + i * 8.6;
       ctx.fillStyle = i < lit ? P.gold : 'rgba(255,255,255,0.28)';
       ctx.beginPath(); ctx.arc(x, 92, 4, 0, Math.PI * 2); ctx.fill();
       ctx.fillRect(x - 4, 95, 8, 5);
     }
     ctx.fillStyle = '#fff'; ctx.font = 'bold 15px Verdana, sans-serif';
     ctx.textAlign = 'right';
-    ctx.fillText(s.chant.toLocaleString('en-US') + ' / 24,800', 962, 96);
-    ctx.textAlign = 'center'; ctx.fillStyle = P.cream; ctx.font = 'italic 13px Georgia, serif';
-    ctx.fillText('EVERY GOAL DOUBLES THE CHANT — 3 GOALS AND ALL 24,800 SING HIS NAME', 640, 128);
+    ctx.fillText(s.chant.toLocaleString('en-US') + ' / 24,800', 884, 96);
+    // The doubling law sits under the bar — except at full time, where the
+    // CHAMPIONS headline owns that band.
+    if (s.shot !== 'full') {
+      ctx.textAlign = 'center'; ctx.fillStyle = P.cream; ctx.font = 'italic 13px Georgia, serif';
+      ctx.fillText('EVERY GOAL DOUBLES THE CHANT — 3 GOALS AND ALL 24,800 SING HIS NAME', 640, 128);
+    }
   }
 
   function decisionPanel(ctx, s) {
     panel(ctx, 930, 78, 318, 158, 12);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (s.over) {
+      // Full time: the decision panel becomes the cup run, not stale moves.
+      ctx.fillStyle = P.goldText; ctx.font = 'bold 15px Verdana, sans-serif';
+      ctx.fillText('FULL-TIME · CUP WON', 1089, 100);
+      ctx.fillStyle = P.cream; ctx.font = 'italic 13px Georgia, serif';
+      ctx.fillText('ASH 21′ · ILYA 48′ · ASH 68′ · TAM 83′', 1089, 122);
+      var run = [
+        ['QF', '2–0 WIN', ''], ['SF', '1–0 WIN', ''], ['FINAL', '3–1 WIN', 'vs BREAKWATER']
+      ];
+      run.forEach(function (r, i) {
+        var y = 152 + i * 26;
+        ctx.fillStyle = P.gold; ctx.beginPath(); ctx.roundRect(946, y - 11, 52, 22, 5); ctx.fill();
+        ctx.fillStyle = '#1c1206'; ctx.font = 'bold 12px Verdana, sans-serif';
+        ctx.textAlign = 'center'; ctx.fillText(r[0], 972, y + 1);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 13px Verdana, sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText(r[1], 1008, y + 1);
+        ctx.fillStyle = P.muted; ctx.font = '11px Verdana, sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText(r[2], 1232, y + 1);
+      });
+      return;
+    }
     ctx.fillStyle = P.goldText; ctx.font = 'bold 15px Verdana, sans-serif';
     ctx.fillText('YOUR MOVE, ASH', 1089, 100);
     ctx.fillStyle = P.cream; ctx.font = 'italic 13px Georgia, serif';
@@ -89,32 +115,33 @@
   }
 
   function sponsorStrip(ctx) {
+    // Runs between the two bottom cards so all five harbour names read.
     var names = [
       ['SALTWIND BAKERY', '#d94f3d'], ['QUAY FERRY', '#3f8f8a'], ['GULL ROPEWORKS', '#f2b705'],
       ['TIDE CANDLE CO', '#8a5fc0'], ['NORTH PIER TIMBER', '#2c3e63']
     ];
-    var w = 1280 / 5;
+    var x0 = 246, w = (1056 - x0) / 5;
     names.forEach(function (n, i) {
-      ctx.fillStyle = n[1]; ctx.fillRect(i * w, 700, w, 44);
-      ctx.fillStyle = i === 2 || i === 4 ? '#1c1206' : '#fff';
-      ctx.font = 'bold 16px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(n[0], i * w + w / 2, 722);
+      ctx.fillStyle = n[1]; ctx.fillRect(x0 + i * w, 700, w, 44);
+      ctx.fillStyle = i === 2 ? '#1c1206' : '#fff';
+      ctx.font = 'bold 15px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(n[0], x0 + i * w + w / 2, 722);
     });
   }
 
   function playerCard(ctx, s) {
-    panel(ctx, 14, 700, 210, 84, 10);
+    panel(ctx, 14, 700, 232, 84, 10);
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillStyle = P.goldText; ctx.font = 'bold 15px Georgia, serif';
     ctx.fillText('9  ASH MARLOWE', 26, 716);
     ctx.fillStyle = P.cream; ctx.font = 'bold 11px Verdana, sans-serif';
     ctx.fillText('STAMINA ' + s.stamina, 26, 736);
-    ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(26, 744, 186, 7);
-    ctx.fillStyle = '#7ed67a'; ctx.fillRect(26, 744, 186 * s.stamina / 100, 7);
+    ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(26, 744, 208, 7);
+    ctx.fillStyle = '#7ed67a'; ctx.fillRect(26, 744, 208 * s.stamina / 100, 7);
     ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Verdana, sans-serif';
-    ctx.fillText(s.momentum >= 3 ? 'MOMENTUM 3/3 — POWER SHOT READY' : 'MOMENTUM ' + s.momentum + '/3', 26, 764);
-    ctx.fillStyle = P.muted; ctx.font = '11px Verdana, sans-serif';
-    ctx.fillText('LIFT THE SALTWIND CUP · ' + s.progress + ' OF 7', 26, 778);
+    ctx.fillText(s.over ? 'FULL-TIME · CUP WON' : (s.momentum >= 3 ? 'MOMENTUM 3/3 — POWER SHOT' : 'MOMENTUM ' + s.momentum + '/3'), 26, 760);
+    ctx.fillStyle = P.muted; ctx.font = '10px Verdana, sans-serif';
+    ctx.fillText('LIFT THE SALTWIND CUP · ' + s.progress, 26, 774);
   }
 
   function possession(ctx, s) {
